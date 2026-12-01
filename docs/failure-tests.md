@@ -10,11 +10,10 @@ Trigger on R-A:
     interface FastEthernet0/0
      shutdown
 
-Expected: clinicA reaches the data center through R-B. On leaf1, the AS path to 10.1.0.1 grows
-by one hop. The EVPN session to border1 sometimes flaps briefly while BGP reconverges.
-Clinic to clinic traffic keeps using the R-A to R-B link.
+Expected: the WireGuard packets from clinicA to dc-vpn reroute through R-B and R-DC. The tunnel
+stays up. Tunnel traffic sometimes pauses briefly while WAN BGP converges. Restore with `no shutdown`.
 
-Check on leaf1: `sudo vtysh -c "show bgp ipv4 unicast 10.1.0.1/32"`
+Check on dc-vpn: `wg show` (latest handshake keeps refreshing) and `ping -c 3 10.99.1.2`
 
 Result: (paste your output)
 
@@ -27,17 +26,35 @@ Expected: every leaf and border1 keep one working path through spine2. Pings bet
 
 Result: (paste your output)
 
-## 3. Border loss
+## 3. Tunnel loss
+
+Trigger on dc-vpn: `ip link set wg-clinicA down`
+
+Expected: the clinicA BGP and EVPN sessions drop. EVPN withdraws the clinicA routes. On leaf1,
+`show evpn vni` drops to Remote VTEPs 2. Clinic A hosts lose the data center. Clinic B keeps working.
+Restore with `ip link set wg-clinicA up`.
+
+Result: (paste your output)
+
+## 4. Border loss
 
 Trigger on border1: `sudo ip link set swp3 down`
 
 Expected: both clinic EVPN sessions drop. EVPN withdraws the clinic routes. On leaf1,
-`show evpn vni` drops to one remote VTEP. Clinic hosts lose the data center. Clinic to clinic
-traffic also fails after the withdrawal because the clinics learn each other only through border1.
+`show evpn vni` drops to one remote VTEP. Clinic to data center and clinic to clinic traffic both fail.
 
 Restore with `sudo ip link set swp3 up`.
 
-What this teaches: a single border is a control plane single point of failure. The roadmap adds
-a second border or direct clinic peering.
+Result: (paste your output)
+
+## 5. VPN gateway loss
+
+Trigger: stop dc-vpn in GNS3.
+
+Expected: both tunnels go down. Every clinic loses the data center and the other clinic.
+The fabric inside the data center keeps working.
+
+What this teaches: dc-vpn and border1 are single points of failure. Roadmap phase 5 adds a second
+border and a second gateway.
 
 Result: (paste your output)

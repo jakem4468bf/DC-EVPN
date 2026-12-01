@@ -125,9 +125,3 @@ Images are not in this repo. The .gitignore blocks them and all key files.
 This is a single-tenant Layer 2 lab. Border1 and dc-vpn are each a single point of failure.
 BGP accepts any route from its peers apart from one prefix filter on the tunnels.
 Tenant routing, policy hardening, resilience and automation are on the roadmap. See docs/roadmap.md.
-
-## Skills demonstrated
-
-BGP (eBGP, unnumbered, multihop, route targets, prefix filters), EVPN type 2 and type 3 routes, VXLAN,
-WireGuard site-to-site VPN, Linux bridging and routing, Cumulus Linux, FRR, Cisco IOS, GNS3,
-packet capture analysis, MTU planning, failure testing.

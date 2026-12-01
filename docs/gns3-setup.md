@@ -1,0 +1,100 @@
+# GNS3 setup
+
+## GNS3 VM
+
+- 16 GB RAM and 12 vCPUs
+- Nested virtualization (VT-x) enabled so Qemu uses KVM
+- On Windows, turn off Hyper-V and Memory Integrity if the VM starts slowly
+
+Memory use: five Cumulus VX at 2048 MB, two Alpine at 512 MB, three C7200 at 256 MB, plus overhead.
+Total is about 14 GB. If memory runs short, drop each Cumulus node to 1536 MB.
+
+## Cumulus VX template
+
+| Setting | Value |
+| --- | --- |
+| Name | Cumulus-VX |
+| Binary | qemu-system-x86_64 |
+| RAM | 2048 MB |
+| vCPUs | 2 |
+| Console | telnet |
+| Disk interface | virtio |
+| Adapters | 6, name format swp{port0}, type virtio-net-pci |
+| Linked base VM | enabled |
+
+Adapter 1 is eth0 (management). Leave it unconnected. Adapter 2 is swp1.
+Default login is cumulus with password cumulus. The first login forces a password change.
+
+## Alpine FRR template
+
+| Setting | Value |
+| --- | --- |
+| Name | Alpine-FRR |
+| RAM | 512 MB |
+| vCPUs | 1 |
+| Console | telnet |
+| Adapters | 2, name format eth{0}, type virtio-net-pci |
+
+Adapter 1 is eth0 (WAN). Adapter 2 is eth1 (client LAN).
+
+## Routers and hosts
+
+- C7200 with 256 MB RAM and PA-2FE-TX in slot 1 (gives fa1/0 and fa1/1)
+- Set idle-pc on the first router and reuse it on the others
+- VPCS for all hosts
+
+## Cabling
+
+| From | To |
+| --- | --- |
+| spine1 swp1 | leaf1 swp1 |
+| spine1 swp2 | leaf2 swp1 |
+| spine1 swp3 | border1 swp1 |
+| spine2 swp1 | leaf1 swp2 |
+| spine2 swp2 | leaf2 swp2 |
+| spine2 swp3 | border1 swp2 |
+| leaf1 swp3 | dc-host1 |
+| leaf2 swp3 | dc-host2 |
+| border1 swp3 | R-DC fa0/0 |
+| R-DC fa1/0 | R-A fa0/0 |
+| R-DC fa1/1 | R-B fa0/0 |
+| R-A fa1/0 | R-B fa1/0 |
+| R-A fa1/1 | clinicA eth0 |
+| R-B fa1/1 | clinicB eth0 |
+| clinicA eth1 | client-a |
+| clinicB eth1 | client-b |
+
+## Build order
+
+1. Start the Cumulus nodes. Wait two minutes.
+2. Configure spine1, spine2, leaf1, leaf2, border1.
+3. Configure R-DC, R-A, R-B.
+4. Configure clinicA and clinicB.
+5. Configure the four hosts.
+
+## Per-node steps
+
+Cumulus:
+
+    sudo systemctl disable --now nvued
+    sudo hostnamectl set-hostname <node>
+    sudo cp configs/cumulus/<node>/interfaces /etc/network/interfaces
+    sudo cp configs/cumulus/<node>/frr.conf /etc/frr/frr.conf
+    grep bgpd /etc/frr/daemons
+    sudo ifreload -a
+    sudo systemctl restart frr
+
+The nodes have no path to this repo. Paste the file contents with a tee command, for example
+`sudo tee /etc/frr/frr.conf`. The grep must show bgpd=yes.
+
+Alpine: paste frr.conf to /etc/frr/frr.conf and vtep.start to /etc/local.d/vtep.start,
+then run bootstrap.sh.
+
+IOS: paste the .cfg file in configure terminal mode, then run write memory.
+
+VPCS: run the ip line, then save.
+
+## Saving and shutdown
+
+The Cumulus files persist on the node disk. Run `sudo sync` and `sudo shutdown -h now` before
+you stop a node. On Alpine, run `lbu commit` if the image boots in diskless mode.

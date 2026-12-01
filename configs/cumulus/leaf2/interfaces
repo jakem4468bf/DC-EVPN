@@ -1,0 +1,36 @@
+auto lo
+iface lo inet loopback
+    address 10.0.0.2/32
+
+auto mgmt
+iface mgmt
+    address 127.0.0.1/8
+    address ::1/128
+    vrf-table auto
+
+auto eth0
+iface eth0 inet dhcp
+    vrf mgmt
+
+auto swp1
+iface swp1
+
+auto swp2
+iface swp2
+
+auto swp3
+iface swp3
+    bridge-access 10
+
+auto vxlan10010
+iface vxlan10010
+    vxlan-id 10010
+    vxlan-local-tunnelip 10.0.0.2
+    bridge-access 10
+    bridge-learning off
+
+auto bridge
+iface bridge
+    bridge-ports swp3 vxlan10010
+    bridge-vlan-aware yes
+    bridge-vids 10

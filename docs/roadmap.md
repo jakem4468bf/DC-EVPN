@@ -1,7 +1,9 @@
 # Roadmap
 
 This roadmap lists the build order, the reason for each phase and the evidence each phase must produce.
-Each phase ends with a verification step and a capture or output saved in evidence/.
+Each phase ends with a .gns3project available in rollbacks.
+
+**GNS3 verison halted containerlab port being made at https://github.com/jakem4468bf/DC-EVPN-CLAB*
 
 ## Status
 

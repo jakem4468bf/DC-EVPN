@@ -8,15 +8,6 @@ The lab runs Cumulus Linux, FRR, WireGuard and Cisco 7200 routers. It uses eBGP 
 underlay, BGP EVPN with VXLAN for the overlay and WireGuard for site-to-site encryption.
 Every config is plain text in this repo.
 
-## What this shows
-
-- How a leaf-spine data center builds its underlay with BGP unnumbered
-- How EVPN distributes MAC addresses and VTEP membership with BGP
-- How a data center extends a Layer 2 segment to remote sites
-- How a VPN gateway encrypts the WAN and where encryption starts and ends
-- How the WAN routers act as an internet that knows nothing about the overlay
-- How the network reacts to link, node, tunnel and region failures
-
 ## Topology
 
 ```mermaid

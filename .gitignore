@@ -1,6 +1,9 @@
 *.qcow2
 *.img
 *.iso
+*.gns3project
 *.gns3appliance
+*.key
+private.key
 .DS_Store
 Thumbs.db

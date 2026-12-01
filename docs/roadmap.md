@@ -8,7 +8,7 @@ Each phase ends with a verification step and a capture or output saved in eviden
 | Phase | Name | Status |
 | --- | --- | --- |
 | 1 | Baseline EVPN-VXLAN with remote sites | Done |
-| 2 | Encrypt the WAN with WireGuard | In progress |
+| 2 | Encrypt the WAN with WireGuard | Done |
 | 2b | Direct clinic to clinic tunnel | Planned |
 | 3 | Tenant routing and a database demo | Planned |
 | 4 | Policy and hardening | Planned |
@@ -36,7 +36,7 @@ same Layer 2 segment as remote VTEPs. See docs/architecture.md.
 Evidence: BGP and EVPN summaries, VNI table, MAC and IP routes, fdb entries, a capture showing
 VXLAN in the clear on the WAN.
 
-## Phase 2: Encrypt the WAN with WireGuard (in progress)
+## Phase 2: Encrypt the WAN with WireGuard (done)
 
 Goal: show how a data center connects remote sites over an untrusted network.
 
